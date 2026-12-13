@@ -1,11 +1,12 @@
-// Firebase Configuration
+// Firebase Configuration (shsclass9thc)
 const firebaseConfig = {
-  apiKey: "AIzaSyMathuraSHCS2026",
-  authDomain: "shcs-mathura-portal.firebaseapp.com",
-  projectId: "shcs-mathura-portal",
-  storageBucket: "shcs-mathura-portal.appspot.com",
-  messagingSenderId: "9876543210",
-  appId: "1:9876543210:web:123456abcdef"
+  apiKey: "AIzaSyCJs9T0VK8T3lb7atQ_G-fS8YIVUAfaQq8",
+  authDomain: "shsclass9thc.firebaseapp.com",
+  projectId: "shsclass9thc",
+  storageBucket: "shsclass9thc.firebasestorage.app",
+  messagingSenderId: "1032038843719",
+  appId: "1:1032038843719:web:1b0509fa89cc7e7aee3862",
+  measurementId: "G-ZPGE6EX0G2"
 };
 
 // Cloudinary Configuration
@@ -16,7 +17,9 @@ let db = null;
 try {
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   db = firebase.firestore();
-} catch (e) {}
+} catch (e) {
+  console.error("Firebase init error:", e);
+}
 
 // =========================================================
 // MULTI-SCREEN ROUTER (Navigates to 11 Dedicated Screens)
@@ -38,12 +41,10 @@ const ROUTE_TITLES = {
 window.navigateTo = function (routeKey, pushHash = true) {
   const targetRoute = ROUTE_TITLES[routeKey] ? routeKey : "home";
 
-  // Hide all screens and show target screen
   document.querySelectorAll(".page-screen").forEach(sec => sec.classList.remove("active"));
   const activeScreen = document.getElementById(`screen-${targetRoute}`);
   if (activeScreen) activeScreen.classList.add("active");
 
-  // Update Breadcrumb Banner
   const breadcrumbBar = document.getElementById("breadcrumbBar");
   const breadcrumbCurrent = document.getElementById("breadcrumbCurrent");
   if (targetRoute === "home") {
@@ -53,12 +54,10 @@ window.navigateTo = function (routeKey, pushHash = true) {
     breadcrumbCurrent.textContent = ROUTE_TITLES[targetRoute];
   }
 
-  // Highlight active nav tab
   document.querySelectorAll(".nav-item > a").forEach(a => {
     a.classList.toggle("active-nav", a.dataset.route === targetRoute);
   });
 
-  // Close mobile menu & dropdowns
   document.getElementById("navLinks").classList.remove("open");
   document.querySelectorAll(".nav-item.open").forEach(item => item.classList.remove("open"));
 
@@ -68,11 +67,9 @@ window.navigateTo = function (routeKey, pushHash = true) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
-// Intercept internal route clicks
 document.addEventListener("click", (e) => {
   const link = e.target.closest("a[data-route]");
   if (link) {
-    // On mobile, if clicking a parent dropdown toggle, expand submenu first
     if (window.innerWidth <= 860 && link.parentElement.classList.contains("has-dropdown") && !link.parentElement.classList.contains("open")) {
       e.preventDefault();
       link.parentElement.classList.add("open");
@@ -235,30 +232,33 @@ const DEFAULT_REVIEWS = [
   }
 ];
 
-let principalData = JSON.parse(localStorage.getItem("shcs_v4_principal")) || DEFAULT_PRINCIPAL;
-let announcementsData = JSON.parse(localStorage.getItem("shcs_v4_announcements")) || DEFAULT_ANNOUNCEMENTS;
-let segmentsData = JSON.parse(localStorage.getItem("shcs_v4_segments")) || DEFAULT_SEGMENTS;
-let galleryData = JSON.parse(localStorage.getItem("shcs_v4_gallery")) || DEFAULT_GALLERY;
-let reviewsData = JSON.parse(localStorage.getItem("shcs_v4_reviews")) || DEFAULT_REVIEWS;
+let principalData = JSON.parse(localStorage.getItem("shcs_v5_principal")) || DEFAULT_PRINCIPAL;
+let announcementsData = JSON.parse(localStorage.getItem("shcs_v5_announcements")) || DEFAULT_ANNOUNCEMENTS;
+let segmentsData = JSON.parse(localStorage.getItem("shcs_v5_segments")) || DEFAULT_SEGMENTS;
+let galleryData = JSON.parse(localStorage.getItem("shcs_v5_gallery")) || DEFAULT_GALLERY;
+let reviewsData = JSON.parse(localStorage.getItem("shcs_v5_reviews")) || DEFAULT_REVIEWS;
 
 let activeTimers = [];
 const pausedSections = new Set();
 
-function saveAllState() {
-  localStorage.setItem("shcs_v4_principal", JSON.stringify(principalData));
-  localStorage.setItem("shcs_v4_announcements", JSON.stringify(announcementsData));
-  localStorage.setItem("shcs_v4_segments", JSON.stringify(segmentsData));
-  localStorage.setItem("shcs_v4_gallery", JSON.stringify(galleryData));
-  localStorage.setItem("shcs_v4_reviews", JSON.stringify(reviewsData));
+async function saveAllState() {
+  localStorage.setItem("shcs_v5_principal", JSON.stringify(principalData));
+  localStorage.setItem("shcs_v5_announcements", JSON.stringify(announcementsData));
+  localStorage.setItem("shcs_v5_segments", JSON.stringify(segmentsData));
+  localStorage.setItem("shcs_v5_gallery", JSON.stringify(galleryData));
+  localStorage.setItem("shcs_v5_reviews", JSON.stringify(reviewsData));
   if (db) {
     try {
-      db.collection("portal_state").doc("main").set({
+      await db.collection("portal_state").doc("main").set({
         principalData,
         announcementsData,
         segmentsData,
-        reviewsData
+        reviewsData,
+        updatedAt: Date.now()
       });
-    } catch (e) {}
+    } catch (e) {
+      console.warn("Firestore write skipped (check Firestore Rules):", e.message);
+    }
   }
 }
 
@@ -274,7 +274,9 @@ async function loadFromFirestore() {
       if (d.reviewsData) reviewsData = d.reviewsData;
       renderAll();
     }
-  } catch (e) {}
+  } catch (e) {
+    console.warn("Firestore read skipped:", e.message);
+  }
 }
 
 function escapeHTML(str) {
@@ -315,7 +317,7 @@ document.getElementById("detailModal").addEventListener("click", (e) => {
 });
 
 // =========================================================
-// RENDER PRINCIPAL & ANNOUNCEMENTS (Home + Dedicated Sub-Pages)
+// RENDER PRINCIPAL & ANNOUNCEMENTS
 // =========================================================
 function renderPrincipal() {
   document.getElementById("principalNameDisplay").textContent = principalData.name;
@@ -454,7 +456,6 @@ function renderDynamicSegments() {
     `;
   }).join("");
 
-  // Also populate Full Sub-Pages for Toppers and Faculty
   const teacherSeg = segmentsData.find(s => s.id === "seg_teachers") || segmentsData.find(s => s.cardStyle === "faculty");
   if (teacherSeg && teacherSeg.items) {
     document.getElementById("fullFacultyGrid").innerHTML = teacherSeg.items.map(item => buildCardHTML(item, "faculty", teacherSeg.title)).join("");
@@ -486,7 +487,6 @@ function renderGallery() {
   document.getElementById("fullGalleryGrid").innerHTML = galleryData.map(buildGalCard).join("");
 }
 
-// Slightly Faster, Staggered Independent Rotation (2.6s, 3.3s, 4.0s)
 function setupStaggeredRotations() {
   activeTimers.forEach(t => clearInterval(t));
   activeTimers = [];
@@ -537,7 +537,7 @@ function setupStaggeredRotations() {
 }
 
 // =========================================================
-// REVIEWS (Home Top 3 + Dedicated Full Reviews Screen)
+// REVIEWS
 // =========================================================
 function renderReviews() {
   const sorted = [...reviewsData].sort((a, b) => {
@@ -571,7 +571,6 @@ function renderReviews() {
   document.getElementById("totalReviewsCount").textContent = sorted.length;
 }
 
-// Interactive Star Rating
 const ratingLabels = {
   1: "1 / 5 - Needs Improvement",
   2: "2 / 5 - Fair",
@@ -594,7 +593,7 @@ starBtns.forEach(btn => {
   });
 });
 
-document.getElementById("reviewForm").addEventListener("submit", (e) => {
+document.getElementById("reviewForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const newReview = {
     id: "rev_" + Date.now(),
@@ -608,7 +607,7 @@ document.getElementById("reviewForm").addEventListener("submit", (e) => {
     createdAt: Date.now()
   };
   reviewsData.unshift(newReview);
-  saveAllState();
+  await saveAllState();
   renderReviews();
   e.target.reset();
   document.getElementById("revRating").value = 5;
@@ -618,7 +617,7 @@ document.getElementById("reviewForm").addEventListener("submit", (e) => {
 });
 
 // =========================================================
-// CONTACT PAGE FORM & CAPTCHA (Matching Screenshot 69)
+// CONTACT PAGE FORM & CAPTCHA
 // =========================================================
 let contactCaptchaCode = "XWfOI9";
 function generateContactCaptcha() {
@@ -785,7 +784,7 @@ document.getElementById("createSegmentForm").addEventListener("submit", async (e
   };
 
   segmentsData.push(newSeg);
-  saveAllState();
+  await saveAllState();
   renderDynamicSegments();
   renderAdminSegmentsOrder();
   populateSegmentDropdown();
@@ -819,22 +818,22 @@ function renderAdminSegmentsOrder() {
   `).join("");
 }
 
-window.moveSegment = function (idx, dir) {
+window.moveSegment = async function (idx, dir) {
   const target = idx + dir;
   if (target < 0 || target >= segmentsData.length) return;
   const temp = segmentsData[idx];
   segmentsData[idx] = segmentsData[target];
   segmentsData[target] = temp;
-  saveAllState();
+  await saveAllState();
   renderDynamicSegments();
   renderAdminSegmentsOrder();
   populateSegmentDropdown();
   showToast("Section position updated.");
 };
 
-window.deleteSegment = function (id) {
+window.deleteSegment = async function (id) {
   segmentsData = segmentsData.filter(s => s.id !== id);
-  saveAllState();
+  await saveAllState();
   renderDynamicSegments();
   renderAdminSegmentsOrder();
   populateSegmentDropdown();
@@ -891,7 +890,7 @@ document.getElementById("addSegmentItemForm").addEventListener("submit", async (
       });
     }
 
-    saveAllState();
+    await saveAllState();
     renderDynamicSegments();
     renderAdminSegmentItems();
     renderAdminSegmentsOrder();
@@ -950,18 +949,18 @@ window.editSegmentItem = function (segId, itemId) {
   document.getElementById("cancelItemEditBtn").style.display = "inline-flex";
 };
 
-window.deleteSegmentItem = function (segId, itemId) {
+window.deleteSegmentItem = async function (segId, itemId) {
   const seg = segmentsData.find(s => s.id === segId);
   if (!seg) return;
   seg.items = seg.items.filter(i => i.id !== itemId);
-  saveAllState();
+  await saveAllState();
   renderDynamicSegments();
   renderAdminSegmentItems();
   renderAdminSegmentsOrder();
   showToast("Entry deleted.");
 };
 
-document.getElementById("addAnnouncementForm").addEventListener("submit", (e) => {
+document.getElementById("addAnnouncementForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   announcementsData.unshift({
     id: "ann_" + Date.now(),
@@ -970,7 +969,7 @@ document.getElementById("addAnnouncementForm").addEventListener("submit", (e) =>
     title: document.getElementById("annTitleInput").value.trim(),
     desc: document.getElementById("annDescInput").value.trim()
   });
-  saveAllState();
+  await saveAllState();
   renderAnnouncements();
   renderAdminAnnouncements();
   e.target.reset();
@@ -990,15 +989,15 @@ function renderAdminAnnouncements() {
   `).join("");
 }
 
-window.deleteAnnouncement = function (id) {
+window.deleteAnnouncement = async function (id) {
   announcementsData = announcementsData.filter(a => a.id !== id);
-  saveAllState();
+  await saveAllState();
   renderAnnouncements();
   renderAdminAnnouncements();
   showToast("Announcement removed.");
 };
 
-document.getElementById("adminPrincipalForm").addEventListener("submit", (e) => {
+document.getElementById("adminPrincipalForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   principalData = {
     name: document.getElementById("editPrincipalName").value.trim(),
@@ -1006,7 +1005,7 @@ document.getElementById("adminPrincipalForm").addEventListener("submit", (e) => 
     text: document.getElementById("editPrincipalText").value.trim(),
     subText: document.getElementById("editPrincipalSubText").value.trim()
   };
-  saveAllState();
+  await saveAllState();
   renderPrincipal();
   showToast("Principal's Desk updated!");
 });
@@ -1033,32 +1032,32 @@ function renderAdminReviews() {
   `).join("");
 }
 
-window.toggleFeatureReview = function (id) {
+window.toggleFeatureReview = async function (id) {
   const idx = reviewsData.findIndex(r => r.id === id);
   if (idx > -1) {
     reviewsData[idx].featured = !reviewsData[idx].featured;
-    saveAllState();
+    await saveAllState();
     renderReviews();
     renderAdminReviews();
   }
 };
 
-window.editReviewText = function (id) {
+window.editReviewText = async function (id) {
   const idx = reviewsData.findIndex(r => r.id === id);
   if (idx === -1) return;
   const updated = prompt("Edit review text:", reviewsData[idx].text);
   if (updated !== null && updated.trim() !== "") {
     reviewsData[idx].text = updated.trim();
-    saveAllState();
+    await saveAllState();
     renderReviews();
     renderAdminReviews();
     showToast("Review updated.");
   }
 };
 
-window.deleteReview = function (id) {
+window.deleteReview = async function (id) {
   reviewsData = reviewsData.filter(r => r.id !== id);
-  saveAllState();
+  await saveAllState();
   renderReviews();
   renderAdminReviews();
   showToast("Review deleted.");
@@ -1089,7 +1088,6 @@ function renderAll() {
 renderAll();
 loadFromFirestore();
 
-// Open initial screen if URL has a hash (e.g., #contact-screen)
 const initialRoute = window.location.hash.replace("#", "") || "home";
 if (initialRoute !== "home") {
   navigateTo(initialRoute, false);
