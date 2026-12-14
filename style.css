@@ -252,7 +252,7 @@ header {
   flex-shrink: 0;
 }
 
-/* Single-Line Navigation (Keeps "Contact" on the same row) */
+/* Single-Line Navigation */
 .nav-links {
   display: flex;
   align-items: center;
@@ -338,7 +338,6 @@ header {
   z-index: 1100;
 }
 
-/* Keep right-side dropdowns inside viewport */
 .nav-item:nth-last-child(-n+3) .dropdown-menu {
   left: auto;
   right: 0;
@@ -823,7 +822,7 @@ header {
   color: var(--text-muted);
 }
 
-/* 4-Column Rotating Row */
+/* 4-Column Desktop Grid / Single Horizontal Moving Line on Mobile & Tablet */
 .rotating-row-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1604,10 +1603,25 @@ footer ul a:hover {
   opacity: 1;
 }
 
+/* Single Horizontal Moving Line on Mobile & Tablet */
 @media (max-width: 1024px) {
   .rotating-row-grid {
-    grid-template-columns: repeat(2, 1fr);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 14px;
+    padding-bottom: 10px;
+    -webkit-overflow-scrolling: touch;
   }
+
+  .rotating-row-grid > * {
+    flex: 0 0 68%;
+    max-width: 270px;
+    scroll-snap-align: start;
+  }
+
   .cocurricular-grid,
   .desk-grid,
   .segment-single-box,
@@ -1615,6 +1629,7 @@ footer ul a:hover {
   .contact-layout {
     grid-template-columns: 1fr;
   }
+
   .footer-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -1627,9 +1642,11 @@ footer ul a:hover {
     justify-content: center;
     text-align: center;
   }
+
   .breadcrumb-inner {
     padding-left: 0;
   }
+
   .crest-shield {
     position: static;
     clip-path: none;
@@ -1641,14 +1658,17 @@ footer ul a:hover {
     padding: 2px 0;
     text-align: left;
   }
+
   .crest-shield img {
     width: 44px;
     height: 44px;
     margin: 0;
   }
+
   .nav-spacer {
     display: none;
   }
+
   .nav-links {
     display: none;
     position: absolute;
@@ -1661,9 +1681,11 @@ footer ul a:hover {
     padding: 12px 16px;
     border-bottom: 1px solid var(--border-color);
   }
+
   .nav-links.open {
     display: flex;
   }
+
   .dropdown-menu {
     position: static;
     box-shadow: none;
@@ -1675,21 +1697,28 @@ footer ul a:hover {
     visibility: visible;
     transform: none;
   }
+
   .nav-item.open .dropdown-menu {
     display: block;
   }
+
   .mobile-menu-btn {
     display: block;
   }
 }
 
 @media (max-width: 600px) {
-  .rotating-row-grid,
+  .rotating-row-grid > * {
+    flex: 0 0 76%;
+    max-width: 260px;
+  }
+
   .form-row,
   .footer-grid,
   .contact-tiles-grid {
     grid-template-columns: 1fr;
   }
+
   .principal-box {
     flex-direction: column;
     align-items: center;
