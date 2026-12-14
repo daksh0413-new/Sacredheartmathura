@@ -21,17 +21,21 @@
   scroll-behavior: smooth;
 }
 
+html,
 body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   font-family: 'Plus Jakarta Sans', sans-serif;
   color: var(--text-dark);
   background-color: #ffffff;
   line-height: 1.6;
-  overflow-x: hidden;
 }
 
 /* Multi-Screen View Switching */
 .page-screen {
   display: none;
+  width: 100%;
   animation: screenFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -50,8 +54,9 @@ body {
   }
 }
 
-/* Maroon Breadcrumb Banner for Sub-Pages (Matching Screenshot 69) */
+/* Maroon Breadcrumb Banner for Sub-Pages */
 .breadcrumb-bar {
+  width: 100%;
   background: var(--maroon);
   color: #ffffff;
   padding: 12px 24px;
@@ -130,6 +135,7 @@ body {
 
 /* Top Maroon Bar */
 .top-strip {
+  width: 100%;
   background: var(--maroon);
   color: #ffffff;
   font-size: 0.82rem;
@@ -181,8 +187,9 @@ body {
   opacity: 0.45;
 }
 
-/* Main White Navigation Bar with Overlapping Crest Shield & Animated Dropdowns */
+/* Main White Navigation Bar with Overlapping Crest Shield */
 header {
+  width: 100%;
   background: #ffffff;
   border-bottom: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
@@ -193,21 +200,23 @@ header {
 
 .nav-container {
   max-width: 1240px;
+  width: 100%;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: relative;
 }
 
+/* Balanced Crest Shield so Logo is Never Cut Off */
 .crest-shield {
   position: absolute;
-  top: -38px;
-  left: 24px;
-  width: 132px;
+  top: -28px;
+  left: 20px;
+  width: 126px;
   background: #ffffff;
-  padding: 10px 8px 15px;
+  padding: 8px 8px 16px;
   text-align: center;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
   clip-path: polygon(0 0, 100% 0, 100% 86%, 50% 100%, 0 86%);
@@ -221,14 +230,17 @@ header {
 }
 
 .crest-shield img {
-  width: 76px;
-  height: 76px;
+  width: 68px;
+  height: 68px;
   object-fit: contain;
   margin-bottom: 4px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .crest-shield-text {
-  font-size: 0.55rem;
+  font-size: 0.53rem;
   font-weight: 800;
   color: #0b4a8f;
   line-height: 1.2;
@@ -236,16 +248,18 @@ header {
 }
 
 .nav-spacer {
-  width: 150px;
+  width: 142px;
   flex-shrink: 0;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 2px;
   list-style: none;
-  margin: 0 auto;
+  margin-left: auto;
 }
 
 .nav-item {
@@ -255,12 +269,12 @@ header {
 .nav-item > a {
   text-decoration: none;
   color: #374151;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  padding: 10px 12px;
+  padding: 9px 9px;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   border-radius: 6px;
   transition: color 0.25s ease, background-color 0.25s ease;
   white-space: nowrap;
@@ -271,8 +285,8 @@ header {
   content: '';
   position: absolute;
   bottom: 4px;
-  left: 12px;
-  right: 12px;
+  left: 9px;
+  right: 9px;
   height: 2px;
   background: var(--maroon);
   transform: scaleX(0);
@@ -292,7 +306,7 @@ header {
 }
 
 .nav-item > a i.fa-chevron-down {
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   transition: transform 0.28s ease;
 }
 
@@ -305,7 +319,7 @@ header {
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  min-width: 225px;
+  min-width: 220px;
   background: #ffffff;
   border-radius: 8px;
   border-top: 3px solid var(--maroon);
@@ -320,6 +334,12 @@ header {
               transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
               visibility 0.25s;
   z-index: 1100;
+}
+
+/* Keep right-side dropdowns inside viewport */
+.nav-item:nth-last-child(-n+3) .dropdown-menu {
+  left: auto;
+  right: 0;
 }
 
 .nav-item:hover .dropdown-menu,
@@ -363,7 +383,7 @@ header {
 .hero-slider {
   position: relative;
   width: 100%;
-  height: clamp(380px, 66vh, 640px);
+  height: clamp(360px, 64vh, 640px);
   overflow: hidden;
   background: #1a0610;
 }
@@ -387,6 +407,7 @@ header {
   height: 100%;
   object-fit: cover;
   object-position: center;
+  display: block;
 }
 
 .hero-overlay-gradient {
@@ -405,8 +426,8 @@ header {
   transform: translateY(-50%);
   background: var(--maroon);
   color: #ffffff;
-  padding: 12px 20px;
-  font-size: 0.82rem;
+  padding: 12px 18px;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.6px;
   text-decoration: none;
@@ -419,13 +440,13 @@ header {
 
 .nursery-tab:hover {
   background: var(--maroon-dark);
-  padding-right: 26px;
+  padding-right: 24px;
 }
 
 .hero-indicators {
   position: absolute;
-  right: 28px;
-  bottom: 28px;
+  right: 24px;
+  bottom: 24px;
   z-index: 5;
   display: flex;
   flex-direction: column;
@@ -449,8 +470,9 @@ header {
 /* Standard Section Layout */
 .section {
   max-width: 1220px;
+  width: 100%;
   margin: 0 auto;
-  padding: 62px 24px;
+  padding: 60px 24px;
 }
 
 .section-header {
@@ -605,6 +627,7 @@ header {
 
 /* Co-Curricular Maroon Band */
 .maroon-band {
+  width: 100%;
   background: var(--maroon);
   color: #ffffff;
   padding: 64px 24px;
@@ -672,6 +695,7 @@ header {
   object-fit: cover;
   border-radius: var(--radius);
   border: 4px solid rgba(255, 255, 255, 0.22);
+  display: block;
 }
 
 /* Principal's Desk & Announcements */
@@ -996,7 +1020,7 @@ header {
   color: #374151;
 }
 
-/* Contact Page Styling (Matching Uploaded Screenshots 69 & 70) */
+/* Contact Page Styling */
 .contact-layout {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
@@ -1102,13 +1126,14 @@ header {
 
 /* Reviews */
 .reviews-section {
+  width: 100%;
   background: linear-gradient(180deg, #ffffff 0%, #fdf2f7 100%);
   border-top: 1px solid var(--border-color);
 }
 
 .reviews-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 24px;
   margin-bottom: 28px;
 }
@@ -1294,6 +1319,7 @@ header {
 
 /* Footer */
 footer {
+  width: 100%;
   background: var(--maroon);
   color: #ffffff;
   padding-top: 54px;
@@ -1591,7 +1617,7 @@ footer ul a:hover {
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 768px) {
   .top-strip-inner {
     padding: 8px 16px;
     flex-wrap: wrap;
