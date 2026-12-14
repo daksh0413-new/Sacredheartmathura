@@ -435,7 +435,7 @@ function renderDynamicSegments() {
       `;
     }
 
-    const visibleItems = (seg.items || []).slice(0, 4);
+    const allItems = seg.items || [];
     return `
       <div style="${bgStyle}">
         <section class="section">
@@ -446,7 +446,7 @@ function renderDynamicSegments() {
           <div class="rotating-row-grid" id="grid_${escapeHTML(seg.id)}"
                onmouseenter="pausedSections.add('${escapeHTML(seg.id)}')"
                onmouseleave="pausedSections.delete('${escapeHTML(seg.id)}')">
-            ${visibleItems.map(item => buildCardHTML(item, seg.cardStyle, seg.title)).join("")}
+            ${allItems.map(item => buildCardHTML(item, seg.cardStyle, seg.title)).join("")}
           </div>
           <div style="text-align: center; margin-top: 26px;">
             <a href="#${targetScreen}" data-route="${targetScreen}" class="btn btn-maroon">View All ${escapeHTML(seg.title)} &rarr;</a>
@@ -483,7 +483,7 @@ function renderGallery() {
     `;
   };
 
-  document.getElementById("homeGalleryGrid").innerHTML = galleryData.slice(0, 4).map(buildGalCard).join("");
+  document.getElementById("homeGalleryGrid").innerHTML = galleryData.map(buildGalCard).join("");
   document.getElementById("fullGalleryGrid").innerHTML = galleryData.map(buildGalCard).join("");
 }
 
@@ -491,10 +491,10 @@ function setupStaggeredRotations() {
   activeTimers.forEach(t => clearInterval(t));
   activeTimers = [];
 
-  const speeds = [2600, 3300, 4000, 4700];
+  const speeds = [2800, 3500, 4200, 4900];
 
   segmentsData.forEach((seg, idx) => {
-    if (seg.mode === "moving-cards" && Array.isArray(seg.items) && seg.items.length > 4) {
+    if (seg.mode === "moving-cards" && Array.isArray(seg.items) && seg.items.length > 1) {
       const intervalMs = speeds[idx % speeds.length];
       const timer = setInterval(() => {
         if (pausedSections.has(seg.id)) return;
@@ -502,7 +502,13 @@ function setupStaggeredRotations() {
         seg.items.push(first);
         const gridEl = document.getElementById(`grid_${seg.id}`);
         if (gridEl) {
-          gridEl.innerHTML = seg.items.slice(0, 4).map(item => buildCardHTML(item, seg.cardStyle, seg.title)).join("");
+          gridEl.innerHTML = seg.items.map(item => buildCardHTML(item, seg.cardStyle, seg.title)).join("");
+          if (window.innerWidth <= 1024) {
+            gridEl.scrollBy({ left: 220, behavior: "smooth" });
+            if (gridEl.scrollLeft + gridEl.clientWidth >= gridEl.scrollWidth - 20) {
+              gridEl.scrollTo({ left: 0, behavior: "smooth" });
+            }
+          }
         }
       }, intervalMs);
       activeTimers.push(timer);
@@ -514,23 +520,32 @@ function setupStaggeredRotations() {
     homeGalEl.onmouseenter = () => pausedSections.add("gallery");
     homeGalEl.onmouseleave = () => pausedSections.delete("gallery");
   }
-  if (galleryData.length > 4) {
+  if (galleryData.length > 1) {
     const gTimer = setInterval(() => {
       if (pausedSections.has("gallery")) return;
       const firstG = galleryData.shift();
       galleryData.push(firstG);
-      document.getElementById("homeGalleryGrid").innerHTML = galleryData.slice(0, 4).map(g => {
-        const safeTitle = escapeHTML(g.title);
-        const safeDesc = escapeHTML(g.desc || g.title);
-        const safeImg = escapeHTML(g.image);
-        return `
-          <div class="gallery-card rotating-card-anim"
-               onclick="openDetailModal('Campus Gallery', '${safeTitle.replace(/'/g, "\\'")}', 'Sacred Heart Convent Mathura', '${safeDesc.replace(/'/g, "\\'")}', '${safeImg.replace(/'/g, "\\'")}')">
-            <img src="${safeImg}" alt="${safeTitle}" />
-            <div class="gallery-caption">${safeTitle}</div>
-          </div>
-        `;
-      }).join("");
+      const galGrid = document.getElementById("homeGalleryGrid");
+      if (galGrid) {
+        galGrid.innerHTML = galleryData.map(g => {
+          const safeTitle = escapeHTML(g.title);
+          const safeDesc = escapeHTML(g.desc || g.title);
+          const safeImg = escapeHTML(g.image);
+          return `
+            <div class="gallery-card rotating-card-anim"
+                 onclick="openDetailModal('Campus Gallery', '${safeTitle.replace(/'/g, "\\'")}', 'Sacred Heart Convent Mathura', '${safeDesc.replace(/'/g, "\\'")}', '${safeImg.replace(/'/g, "\\'")}')">
+              <img src="${safeImg}" alt="${safeTitle}" />
+              <div class="gallery-caption">${safeTitle}</div>
+            </div>
+          `;
+        }).join("");
+        if (window.innerWidth <= 1024) {
+          galGrid.scrollBy({ left: 220, behavior: "smooth" });
+          if (galGrid.scrollLeft + galGrid.clientWidth >= galGrid.scrollWidth - 20) {
+            galGrid.scrollTo({ left: 0, behavior: "smooth" });
+          }
+        }
+      }
     }, 3600);
     activeTimers.push(gTimer);
   }
