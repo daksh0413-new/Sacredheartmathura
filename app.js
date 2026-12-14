@@ -70,7 +70,7 @@ window.navigateTo = function (routeKey, pushHash = true) {
 document.addEventListener("click", (e) => {
   const link = e.target.closest("a[data-route]");
   if (link) {
-    if (window.innerWidth <= 860 && link.parentElement.classList.contains("has-dropdown") && !link.parentElement.classList.contains("open")) {
+    if (window.innerWidth <= 768 && link.parentElement.classList.contains("has-dropdown") && !link.parentElement.classList.contains("open")) {
       e.preventDefault();
       link.parentElement.classList.add("open");
       return;
@@ -257,7 +257,7 @@ async function saveAllState() {
         updatedAt: Date.now()
       });
     } catch (e) {
-      console.warn("Firestore write skipped (check Firestore Rules):", e.message);
+      console.warn("Firestore write skipped:", e.message);
     }
   }
 }
@@ -689,7 +689,7 @@ document.getElementById("closeLoginModal").addEventListener("click", () => {
 
 document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const user = document.getElementById("adminUsername").value.trim();
+  const user = document.getElementById("adminUsername").value.trim().toLowerCase();
   const code = document.getElementById("captchaInput").value.trim().toUpperCase();
   if (user !== "adminshs") {
     showToast("Invalid Admin Name.");
